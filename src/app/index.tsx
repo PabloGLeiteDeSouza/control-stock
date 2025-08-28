@@ -7,7 +7,7 @@ export default function Home() {
                 const result = []
                 for (let i = 0; i < 100; i++) {
                     const item = (
-                        <div>
+                        <div key={i}>
                             <h1>Welcome to the Home Pages</h1>
                             <p>This is the main entry point of the application.</p>
                         </div>

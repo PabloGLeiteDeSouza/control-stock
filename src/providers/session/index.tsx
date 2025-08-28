@@ -10,32 +10,36 @@ export default function SessionProvider({ children }: { children: React.ReactNod
   const [loading, setLoading] = React.useState(true);
   const navigate = useNavigate();
 
-  // Verifica token ao iniciar
+  const jaExecutou = React.useRef(false);
+
   React.useEffect(() => {
-    (async () => {
+    if (jaExecutou.current) return;
+    jaExecutou.current = true;
+
+    const startSession = async () => {
       try {
         const token = await window.app.store.get("__private_token");
-        console.log(token);
+        if (!token) throw new Error("Token ausente");
+
         const resp = await fetch(`${import.meta.env.VITE_PUBLIC_API_URL}/auth/me`, {
-          method: "GET",
-          headers: {
-            "Authorization": `Baerer ${token}`,
-          }
-        }).then(async (r) => {
-          if (!r.ok) {
-            throw new Error("Sesão inválida");
-          }
-          return await r.json()
-        })
-        setUser(resp);
-        navigate("/", { replace: true });
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!resp.ok) throw new Error("Sessão inválida");
+
+        const userData = await resp.json();
+        setUser(userData);
+        setIsAuthenticated(true);
       } catch (err) {
-        console.error("Erro ao carregar token do Electron Store:", err);
+        console.error(err);
       } finally {
         setLoading(false);
       }
-    })();
+    };
+
+    startSession();
+    console.log("Iniciando verificação de sessão...");
   }, []);
+
 
   // Listener do evento "auth-data" disparado pelo preload
   React.useEffect(() => {

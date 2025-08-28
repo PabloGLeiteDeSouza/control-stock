@@ -7,7 +7,7 @@ const Dashboard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             <Sidebar />
             <div className="w-full h-full">
                 <Navbar/>
-                <div className="w-full overflow-y-auto max-h-[calc(100%-64px)] bg-base-100 rounded">
+                <div className="w-full overflow-y-auto min-h-[calc(100%-64px)] max-h-[calc(100%-64px)] bg-base-100 rounded">
                     <div className="w-full p-5">
                         {children}
                     </div>
